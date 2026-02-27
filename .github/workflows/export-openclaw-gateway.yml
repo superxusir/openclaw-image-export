@@ -1,0 +1,27 @@
+name: export-openclaw-gateway
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show docker version
+        run: docker version
+
+      - name: Pull image (force linux/arm64)
+        run: |
+          docker pull --platform=linux/arm64 openclaw/gateway:latest-arm64
+
+      - name: Save image to tar
+        run: |
+          docker save openclaw/gateway:latest-arm64 -o openclaw-gateway-latest-arm64.tar
+          ls -lh openclaw-gateway-latest-arm64.tar
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openclaw-gateway-latest-arm64
+          path: openclaw-gateway-latest-arm64.tar
+          retention-days: 7
